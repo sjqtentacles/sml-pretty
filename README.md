@@ -1,5 +1,7 @@
 # sml-pretty
 
+[![CI](https://github.com/sjqtentacles/sml-pretty/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-pretty/actions/workflows/ci.yml)
+
 A Wadler/Leijen **pretty-printer combinator library** in pure Standard ML. You
 build an abstract `doc` from small combinators and render it with `pretty`,
 which lays the document out within a maximum line width. `group` picks a compact
