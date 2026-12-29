@@ -37,7 +37,8 @@ current indentation) or, inside a `group` that fits, in its *flattened* form:
 
 `group d` renders `d` flat if the flat layout fits in the remaining width up to
 the next forced break; otherwise it renders `d` broken. `nest n d` adds `n`
-columns of indentation to line breaks inside `d`.
+columns of indentation to line breaks inside `d`. Widths are measured in UTF-8
+code points, one column each.
 
 ## API
 
