@@ -143,6 +143,54 @@ struct
       val () = Harness.checkString "hardline breaks even when it would fit"
                  (lines ["a", "b"], pretty 80 hardDoc)
 
+      (* ---- a later group does not force an earlier one to break ---- *)
+      val () = Harness.section "consecutive groups"
+      val ab = group (text "a" <> line <> text "b")
+      val () = Harness.checkString "later group with a hardline"
+                 (lines ["a bc", "d"],
+                  pretty 80 (ab <> group (text "c" <> hardline <> text "d")))
+      val () = Harness.checkString "later group that is too wide"
+                 (lines ["a b", "cccccccc"],
+                  pretty 5 (ab <> group (line <> text "cccccccc")))
+      val () = Harness.checkString "signature group then hardline block group"
+                 (lines ["fun f x = {", "  body", "}"],
+                  pretty 80
+                    (group (text "fun f" <> nest 4 (line <> text "x =")) <>
+                     group (text " {" <> nest 2 (hardline <> text "body") <>
+                            hardline <> text "}")))
+      val () = Harness.checkString "text up to the later group's break must fit"
+                 (lines ["a", "bccc", "d"],
+                  pretty 5 (ab <> group (text "ccc" <> line <> text "d")))
+      val () = Harness.checkString "hardline in a nested group breaks the outer"
+                 (lines ["a", "b", "c"],
+                  pretty 80 (group (text "a" <> line <>
+                                    group (text "b" <> hardline <> text "c"))))
+
+      (* ---- negative net indent ---- *)
+      val () = Harness.section "negative indent"
+      val negDoc = fn br => nest ~3 (br <> group (text "aaa" <> line <> text "bbb"))
+      val () = Harness.checkString "hardline to negative indent is column 0"
+                 (lines ["", "aaa", "bbb"], pretty 5 (negDoc hardline))
+      val () = Harness.checkString "line to negative indent is column 0"
+                 (lines ["", "aaa", "bbb"], pretty 5 (negDoc line))
+      val () = Harness.checkString "softline to negative indent is column 0"
+                 (lines ["", "aaa", "bbb"], pretty 5 (negDoc softline))
+      val () = Harness.checkString "exact fit at column 0 stays flat"
+                 (lines ["", "aaa bbb"], pretty 7 (negDoc hardline))
+
+      (* ---- UTF-8 width (bytes written as escapes) ---- *)
+      val () = Harness.section "UTF-8 width"
+      fun u8 s = group (text s <> line <> text "b")
+      val () = Harness.checkString "2-byte character is one column"
+                 ("\195\169 b", pretty 3 (u8 "\195\169"))
+      val () = Harness.checkString "4-byte character is one column"
+                 ("\240\159\152\128 b", pretty 3 (u8 "\240\159\152\128"))
+      val () = Harness.checkString "one column too narrow still breaks"
+                 (lines ["\195\169", "b"], pretty 2 (u8 "\195\169"))
+      val () = Harness.checkString "column after a text counts characters"
+                 ("\195\169\195\169a b",
+                  pretty 5 (text "\195\169\195\169" <> group (text "a" <> line <> text "b")))
+
       (* ---- hsep / vsep ---- *)
       val () = Harness.section "hsep / vsep"
       val () = Harness.checkString "hsep joins with spaces"
