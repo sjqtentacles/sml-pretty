@@ -223,5 +223,6 @@ struct
       ()
     end
 
-  fun run () = (Harness.reset (); runAll (); Harness.run ())
+  fun run () =
+    (Harness.reset (); runAll (); FeatureTests.runAll (); Harness.run ())
 end
